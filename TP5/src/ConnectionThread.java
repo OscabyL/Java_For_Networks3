@@ -45,6 +45,7 @@ public class ConnectionThread extends Thread{
 
                 // when we receive a message; we write it in the console
                 System.out.println("Received: " + message);
+                System.out.println("from client : "+ID_current);
 
                 // We send a welcome message to the client
                 writer.println(clientId + ": hello, you are using ConnectionThread");
@@ -64,6 +65,7 @@ public class ConnectionThread extends Thread{
             System.err.println("Client " + clientId + " error: " + e.getMessage());
         } finally {
             cleanup();
+            System.out.println("Active threads: " + Thread.activeCount());
         }
     }
     private void cleanup() {

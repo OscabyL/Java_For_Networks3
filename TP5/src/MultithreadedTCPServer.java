@@ -14,15 +14,17 @@ public class MultithreadedTCPServer {
         this.port = port;
     }
 
-
+    // We overwrite the toString function
     @Override
     public String toString() {
         return "TCP Server listening on port " + port;
     }
 
 
+    // the launch method will call the thread handler that will generated a new thread for every client
     public void launch() {
-        int nextClientId = 1;
+        // counter is used for attributing a different ID to each client
+        int nextClientId = 0;
 
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Multithreaded server started on port " + port);
