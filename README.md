@@ -93,6 +93,112 @@ The advantage of using Runnable is that a Java class can only extend one class b
 
 ## Part 3
 
+## Part 3 - Multithreaded server
+
+### Step 4 - ConnectionThread
+
+In this part, we created a class `ConnectionThread` which extends the `Thread` class. Each thread has its own Socket and client ID and is responsible for the communication with one client.
+
+We also used `LocalDateTime.now()` to display the connection and disconnection times of each client.
+
+**Why must cleanup() be called in a finally block?**
+
+The `finally` block is executed whether the communication ends normally or an exception occurs. By calling `cleanup()` inside this block, we make sure that the Socket is closed in both situations. Otherwise, some resources could remain allocated after the client disconnects.
+
+### Step 5 - MultithreadedTCPServer
+
+Then we created a new class `MultithreadedTCPServer`. The main difference compared to our previous TCPServer is that the main thread only accepts new connections and assigns client IDs.
+
+For each new connection, we create a ConnectionThread and start it.
+
+```java
+Socket clientSocket = serverSocket.accept();
+int clientId = ++nextClientId;
+new ConnectionThread(clientSocket, clientId).start();
+```
+
+By using `start()`, the communication with the client is handled by a new thread. The main thread can directly return to `accept()` without waiting for the current client to disconnect.
+
+We also created a `MultithreadedTCPClient` class to receive the welcome message before sending messages to the server.
+
+### Step 6 - Test with one client
+
+First, we started the multithreaded server on port 8080 and connected one client.
+
+![Client welcome and echo](TP5/Diagram/Part3/Step6_01_Client_Welcome_Echo.png)
+
+As shown in the figure, the client received a welcome message with its ID (1). We sent the message "Hello from Client 1", and the server returned the message with the IP address of the client.
+
+Then we entered `quit` to disconnect from the server.
+
+![Client disconnection](TP5/Diagram/Part3/Step6_02_Client_Disconnection.png)
+
+On the server side, we can see the connection time, the received message and the disconnection time. Only the connection with this client is closed. The server continues running and waiting for new connections.
+
+### Step 7 - Test with three clients
+
+**Connection of three clients**
+
+We restarted the server and connected three clients. Each client received a different ID: 1, 2 and 3. Then we sent a different message from each client.
+
+![Three clients echo](TP5/Diagram/Part3/Step7_01_Three_Clients_Echo.png)
+
+Unlike in Part 1, all three clients can communicate with the server without waiting for the other clients to disconnect. Each client receives only the echo of its own message because each worker thread uses its own Socket.
+
+![Server with multiple clients](TP5/Diagram/Part3/Step7_02_Server_Multiple_Clients.png)
+
+On the server side, we can distinguish the messages from different clients by their IDs. The messages can appear in an interleaved order because the threads execute concurrently.
+
+The number of active threads increases when new clients connect and decreases when their threads terminate. However, the thread executing `cleanup()` is still active at the moment we display the number of threads.
+
+**Client reconnection**
+
+Then we disconnected one client and connected it again.
+
+![Client reconnection](TP5/Diagram/Part3/Step7_03_Client_Reconnection.png)
+
+The client received a new ID (4). This is because `nextClientId` is incremented each time the server accepts a new connection. The previous ID is not reused.
+
+**Abrupt disconnection**
+
+We also stopped one client directly without using the `quit` command.
+
+![Abrupt disconnection](TP5/Diagram/Part3/Step7_04_Abrupt_Disconnection.png)
+
+The other clients can still send messages and receive responses from the server. Since each client is handled by an independent thread, the disconnection of one client does not interrupt the communication of the others.
+
+**Verification of TCP connections**
+
+After stopping one client, we checked the TCP connections using the following command:
+
+```cmd
+netstat -ano -p tcp | findstr ":8080"
+```
+
+![TCP connections](TP5/Diagram/Part3/Step7_05_TCP_Connections.png)
+
+We can see that the server is still listening on port 8080 and that the two remaining clients are in the `ESTABLISHED` state. The disconnected client is no longer in the list of established connections.
+
+Since the server and the clients are running on the same computer, each established connection appears twice in the result.
+
+**Additional observation - TIME_WAIT**
+
+We also wanted to observe the TCP connection termination process. For this, we used the following command to display the TCP connections every second.
+
+```cmd
+netstat -ano -p tcp 1 | findstr ":8080"
+```
+
+![TCP TIME_WAIT](TP5/Diagram/Part3/Step7_06_TCP_Time_Wait.png)
+
+After disconnecting another client, we observed that the connection associated with port 64779 entered the `TIME_WAIT` state, while the client using port 55277 was still connected.
+
+The `TIME_WAIT` state is a normal part of the TCP connection termination process. It allows TCP to handle delayed packets and to retransmit the final ACK if necessary.
+
+### Conclusion
+
+Compared to the single-threaded server in Part 1, the multithreaded server can handle several clients concurrently. The main thread accepts new connections, while each worker thread handles the communication with one client. Therefore, a client waiting for a message or disconnecting does not block the other clients.
+
 ### Step 4 
 
 We create the threads handler. The idea is that this class will generate one thread by one. 
