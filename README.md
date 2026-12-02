@@ -107,7 +107,7 @@ After we created the server and the thread handler, we tested the server with th
 
 ![Multi_TCP_CLient.png](TP5/Diagram/Part3/Multi_TCP_CLient.png)
 
-As we can see (above), it is possible from the client to be connected to the server, to send a message and to use the "quit" command. From the server view (abaft), we receive the client message and when the client leave it does not shutdown the connection. It just wait until another clien arrives. 
+As we can see (above), it is possible from the client to be connected to the server, to send a message and to use the "quit" command. From the server view, we receive the client message and when the client leave it does not shutdown the connection. It just wait until another clien arrives. 
 
 ![Multi_TCP_Server_view.png](TP5/Diagram/Part3/Multi_TCP_Server_view.png)
 
