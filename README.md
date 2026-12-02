@@ -6,6 +6,9 @@
 
 ## Part 3
 
+### Step 4
+The reason that we use the cleanup process at the end is because the block "finally" will be executed whether a mistake occurs or not. 
+
 ## Part 4
 
 ### Step 8
