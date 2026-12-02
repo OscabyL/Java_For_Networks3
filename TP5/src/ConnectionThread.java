@@ -30,6 +30,8 @@ public class ConnectionThread extends Thread{
         int ID_current = clientId;
         String address_current = clientSocket.getInetAddress().getHostAddress();
 
+        MultithreadedTCPServer.activeClients++;
+
 
         try (
                 // We reuse what we already done in the previous labs.
@@ -48,6 +50,8 @@ public class ConnectionThread extends Thread{
 
                 // when we receive a message; we write it in the console
                 System.out.println("Received: " + message);
+                MultithreadedTCPServer.totalMessages++;
+                System.out.println("Total messages exchanged: " + MultithreadedTCPServer.getTotalMessages());
                 System.out.println("from client : "+ID_current);
 
 
@@ -67,6 +71,7 @@ public class ConnectionThread extends Thread{
         } finally {
             cleanup();
             System.out.println("Active threads: " + Thread.activeCount());
+            MultithreadedTCPServer.activeClients--;
         }
     }
     private void cleanup() {
