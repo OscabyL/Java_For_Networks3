@@ -26,12 +26,11 @@ public class ConnectionThread extends Thread{
     @Override
     public void run() {
         // We save the important inforamtion of the client
-        LocalDateTime timeStamp_current = LocalDateTime.now();
+        LocalDateTime timestampin = LocalDateTime.now();
         int ID_current = clientId;
         String address_current = clientSocket.getInetAddress().getHostAddress();
 
 
-        // TODO: log the connection (timestamp, ID, address of the client)
         try (
                 // We reuse what we already done in the previous labs.
                 // We create a buffer that will get what the client sent
@@ -68,7 +67,14 @@ public class ConnectionThread extends Thread{
         }
     }
     private void cleanup() {
-// TODO: close the streams and the socket, log the disconnection
+        // We save the log out and close the socket in try and catch
+        LocalDateTime timestampout = LocalDateTime.now();
+
+        try {
+            clientSocket.close();
+        } catch (IOException e) {
+            System.err.println("Error closing client " + clientId + ": " + e.getMessage());
+        }
     }
 
     public static void main(String[] args) {
