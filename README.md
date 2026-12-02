@@ -1,6 +1,6 @@
 # Java_For_Networks3
 
-## Part 1 Limits of the single-threaded server
+## Part 1 - Limits of the single-threaded server
 
 ### Step 1(a) - Single-threaded server
 
@@ -91,29 +91,28 @@ As shown in the figure, we obtained a similar result to the previous test. The t
 The advantage of using Runnable is that a Java class can only extend one class but can implement several interfaces. It also allows us to separate the task from the thread that executes it.
 
 
-## Part 3
-## Part 3
+## Part 3 - Multithreaded server
 
-### Step 4 
+### Step 4
 
-We create the threads handler. The idea is that this class will generate one thread by one. 
+We create the threads handler. The idea is that this class will generate one thread by one.
 The reason that we use the cleanup process at the end is because the block "finally" will be executed whether a mistake occurs or not.
 
 The `cleanup()` method closes the client Socket and releases its resources, even if an exception occurs during the communication. This avoids resource leaks on the server.
 
-### Step 5 
+### Step 5
 
-Then we create the server. The idea is the server will call the thread handler several times and generate a new thread for every client. 
+Then we create the server. The idea is the server will call the thread handler several times and generate a new thread for every client.
 
 The main difference compared to Part 1 is that we use `start()` to launch a new thread for each client. The main thread can return to `accept()` without waiting for the current client to disconnect.
 
-### Step 6 
+### Step 6
 
-After we created the server and the thread handler, we tested the server with the management of one client. 
+After we created the server and the thread handler, we tested the server with the management of one client.
 
 ![Multi_TCP_CLient.png](TP5/Diagram/Part3/Multi_TCP_CLient.png)
 
-As we can see (above), it is possible from the client to be connected to the server, to send a message and to use the "quit" command. From the server view, we receive the client message and when the client leave it does not shutdown the connection. It just wait until another clien arrives. 
+As we can see (above), it is possible from the client to be connected to the server, to send a message and to use the "quit" command. From the server view, we receive the client message and when the client leave it does not shutdown the connection. It just wait until another clien arrives.
 
 ![Multi_TCP_Server_view.png](TP5/Diagram/Part3/Multi_TCP_Server_view.png)
 
@@ -129,22 +128,27 @@ On the server side, we can also observe the connection and disconnection times o
 
 The final test is to use several clients at the same time !
 
-In our case, we launch 3 clients that connects themself to the server. Here is the discussion of client 1, 2 and 3 and all the messages appearing in the server terminal. 
+In our case, we launch 3 clients that connects themself to the server. Here is the discussion of client 1, 2 and 3 and all the messages appearing in the server terminal.
 
 ![Client_Speech1.png](TP5/Diagram/Part3/Client_Speech1.png)
-Fig : Exchanges from client 1 to the server 
+
+Fig : Exchanges from client 1 to the server
 
 ![Client_Speech2.png](TP5/Diagram/Part3/Client_Speech2.png)
+
 Fig : Exchanges from client 2 to the server
 
 ![Client_Speech3.png](TP5/Diagram/Part3/Client_Speech3.png)
+
 Fig : Exchanges from client 3 to the server
 
 ![Client_Handling_Server.png](TP5/Diagram/Part3/Client_Handling_Server.png)
-Fig : Server view of all the exchanges 
+
+Fig : Server view of all the exchanges
 
 What we can see is :
-- the clients can send messages to the server and receive an echo of their own messges but not from the other. 
+
+- the clients can send messages to the server and receive an echo of their own messges but not from the other.
 - the server is able to manage all the messages and display the ID of all the clients. Each client has a unique ID (1, 2 and 3).
 - the number of thread is increasing when the client connest and decrease when they leave. NB : the total number does not begin at 1 because the method Thread.activeCount() is not only counting the client threads but also all the other ones (for instance the one of the server)
 
@@ -156,12 +160,14 @@ We repeated the test with three clients and obtained similar results.
 
 Unlike in Part 1, the three clients can communicate with the server without waiting for each other to disconnect.
 
-Furthermore. We see in the two following figures that after client 3 disconnect disconnect himself, it comes back and took a new ID. Indeed, it is now considered as client 4. 
+Furthermore. We see in the two following figures that after client 3 disconnect disconnect himself, it comes back and took a new ID. Indeed, it is now considered as client 4.
 
 ![Reconnect_client.png](TP5/Diagram/Part3/Reconnect_client.png)
-Fig : Client 3 connect back 
+
+Fig : Client 3 connect back
 
 ![Reconnect_Server.png](TP5/Diagram/Part3/Reconnect_Server.png)
+
 Fig : Client 3 connect back and takes ID = 4.
 
 We obtained the same result in another test. The server assigns a new ID for every new connection instead of reusing the previous one.
@@ -182,6 +188,24 @@ After disconnecting a client, we checked the TCP connections using the following
 
 ```cmd
 netstat -ano -p tcp | findstr ":8080"
+```
+
+![TCP connections](TP5/Diagram/Part3/Step7_05_TCP_Connections.png)
+
+We can see that the server is still in the `LISTENING` state on port 8080, while the remaining connections are in the `ESTABLISHED` state.
+
+We also used the following command to observe the TCP connection states every second:
+
+```cmd
+netstat -ano -p tcp 1 | findstr ":8080"
+```
+
+![TCP TIME_WAIT](TP5/Diagram/Part3/Step7_06_TCP_Time_Wait.png)
+
+After disconnecting another client, we observed that the connection associated with port 64779 entered the `TIME_WAIT` state, while the client using port 55277 was still connected.
+
+The `TIME_WAIT` state is a normal part of the TCP connection termination process. It prevents delayed packets from an old connection from interfering with a new connection and allows the final ACK to be sent again if necessary.
+
 
 ## Part 4 - Thread safety
 
@@ -302,15 +326,9 @@ It does not only count the client threads. It can also include the main thread a
 Moreover, a worker thread may still be active while it is closing the connection and releasing its resources.
 
 For this reason, using a separate counter such as `activeClients` is more appropriate for counting the clients being handled by the server.
-### Step 8
 
-### Step 9
 
-### Step 10
-
-### Step 11
-
-## Part 5
+## Part 5 - Thread pool
 
 ### Step 12
 
