@@ -92,7 +92,7 @@ The advantage of using Runnable is that a Java class can only extend one class b
 
 
 ## Part 3
-
+## Part 3
 
 ### Step 4 
 
@@ -183,8 +183,6 @@ After disconnecting a client, we checked the TCP connections using the following
 ```cmd
 netstat -ano -p tcp | findstr ":8080"
 
-
-## Part 4
 ## Part 4 - Thread safety
 
 ### Step 8 - Shared counters
