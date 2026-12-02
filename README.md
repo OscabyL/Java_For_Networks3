@@ -113,6 +113,35 @@ As we can see (above), it is possible from the client to be connected to the ser
 
 ### Step 7
 
+The final test is to use several clients at the same time !
+
+In our case, we launch 3 clients that connects themself to the server. Here is the discussion of client 1, 2 and 3 and all the messages appearing in the server terminal. 
+
+![Client_Speech1.png](TP5/Diagram/Part3/Client_Speech1.png)
+Fig : Exchanges from client 1 to the server 
+
+![Client_Speech2.png](TP5/Diagram/Part3/Client_Speech2.png)
+Fig : Exchanges from client 2 to the server
+
+![Client_Speech3.png](TP5/Diagram/Part3/Client_Speech3.png)
+Fig : Exchanges from client 3 to the server
+
+![Client_Handling_Server.png](TP5/Diagram/Part3/Client_Handling_Server.png)
+Fig : Server view of all the exchanges 
+
+What we can see is :
+- the clients can send messages to the server and receive an echo of their own messges but not from the other. 
+- the server is able to manage all the messages and display the ID of all the clients. Each client has a unique ID (1, 2 and 3).
+- the number of thread is increasing when the client connest and decrease when they leave. NB : the total number does not begin at 1 because the method Thread.activeCount() is not only counting the client threads but also all the other ones (for instance the one of the server)
+
+Furthermore. We see in the two following figures that after client 3 disconnect disconnect himself, it comes back and took a new ID. Indeed, it is now considered as client 4. 
+
+![Reconnect_client.png](TP5/Diagram/Part3/Reconnect_client.png)
+Fig : Client 3 connect back 
+
+![Reconnect_Server.png](TP5/Diagram/Part3/Reconnect_Server.png)
+Fig : Client 3 connect back and takes ID = 4. 
+
 
 ## Part 4
 

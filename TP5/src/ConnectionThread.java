@@ -41,14 +41,15 @@ public class ConnectionThread extends Thread{
             ){
             String message;
 
+            // We send a welcome message to the client
+            writer.println(clientId + ": hello, you are using ConnectionThread");
+
             while ((message = reader.readLine()) != null) {
 
                 // when we receive a message; we write it in the console
                 System.out.println("Received: " + message);
                 System.out.println("from client : "+ID_current);
 
-                // We send a welcome message to the client
-                writer.println(clientId + ": hello, you are using ConnectionThread");
 
                 // We add a test in case of failure
                 if (writer.checkError()) {
