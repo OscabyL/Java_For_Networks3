@@ -1,6 +1,6 @@
 # Java_For_Networks3
 
-## Part 1
+## Part 1 Limits of the single-threaded server
 
 ### Step 1(a) - Single-threaded server
 
@@ -45,7 +45,51 @@ We also checked the CPU usage of the server while it was waiting for a message. 
 In our test, the CPU usage displayed was 0%. This is because `readLine()` is a blocking operation. The server waits for incoming data instead of continuously checking for new messages.
 
 
-## Part 2
+## Part 2 - Threads without network
+
+### Step 2 - Creating threads
+
+In this part, we created a class `ThreadTest` which extends the `Thread` class. Each thread has its own counter and displays its name, and we set the counter value every 100 ms.
+
+We started three threads using the `start()` method and obtained the following result.
+
+![Thread start](TP5/Diagram/Part2/Step2_01_Thread_Start.png)
+
+**a. Order of the messages**
+
+We found that the output order is different from our code order. In our code, we wrote the order as thread1.start(),thread2.start(),thread3.start(), while the output shows Thread-3 first, followed by Thread-2 and Thread-1.It's obvious thread of start order not depend on thread of execute order. It depends on Thread Scheduling.
+
+**b. Difference between start() and run()**
+
+Then we replaced `thread1.start()` with `thread1.run()` and ran the program again.
+
+![Run without start](TP5/Diagram/Part2/Step2_02_Run_Without_Start.png)
+
+As this results showing us, we can analysis that start () funciton is create a new thread which execute a new run () function, and our main() function can still run the rest part of code.
+In contrast, the run() function calling a common Java method, do not create a new thread but runs directly in the current thread.
+
+**c. Thread states**
+
+We used the `getState()` method to check the state of the thread at different moments.
+
+- Before `start()`: `NEW`.
+- Just after `start()`: `RUNNABLE`.
+- After `interrupt()` and `join()`: the expected state is `TERMINATED`.
+
+The `interrupt()` method sends an interruption signal to the thread, and `join()` waits until the thread has finished.
+
+### Step 3 - Using Runnable
+
+For the second test, we created a class `RunnableTest` which implements the `Runnable` interface instead of extending the `Thread` class.
+
+We created three threads, each with its own Runnable object.
+
+![Runnable test](TP5/Diagram/Part2/Step3_01_Runnable_Test.png)
+
+As shown in the figure, we obtained a similar result to the previous test. The three threads execute concurrently and have independent counters.
+
+The advantage of using Runnable is that a Java class can only extend one class but can implement several interfaces. It also allows us to separate the task from the thread that executes it.
+
 
 ## Part 3
 
