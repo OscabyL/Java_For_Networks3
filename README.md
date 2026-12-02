@@ -144,7 +144,125 @@ Fig : Client 3 connect back and takes ID = 4.
 
 
 ## Part 4
+## Part 4 - Thread safety
 
+### Step 8 - Shared counters
+
+In this part, we added two static integer variables to our `MultithreadedTCPServer`:
+
+- `activeClients`: number of clients currently being handled by the server.
+- `totalMessages`: total number of messages received from all clients.
+
+The first counter is incremented when a client connects and decremented when it disconnects. The second counter is incremented each time the server receives a normal message.
+
+First, we tested the counters with only one client. We sent three messages and then disconnected using the `quit` command.
+
+![Shared counters](TP5/Diagram/Part4/Step8_01_Shared_Counters.png)
+
+As shown in the figure, `activeClients` is equal to 0 and `totalMessages` is equal to 3. Both values are correct.
+
+### Step 9 - Load test and race condition
+
+To test the server with a larger number of clients, we created a new class called `LoadTestClient`. This program automatically creates N client threads, and each client sends M messages to the server.
+
+For our test, we used:
+
+- Number of clients: N = 50
+- Messages per client: M = 1000
+- Expected total messages: 50 x 1000 = 50000
+
+![Load test server result](TP5/Diagram/Part4/Step9_01_Load_Test_Client.png)
+
+At the end of the test, we obtained the following values on the server:
+
+| Parameter | Expected value | Actual value |
+|---|---:|---:|
+| activeClients | 0 | 0 |
+| totalMessages | 50000 | 49261 |
+
+We can see that the number of active clients is correct, but the total number of messages is not. There is a difference of 739 between the expected and actual values.
+
+**Why does this problem occur?**
+
+The instruction `totalMessages++` is not an atomic operation. It consists of three operations: reading the current value, adding 1 and writing the new value.
+
+For example, if two threads execute this instruction at the same time:
+
+| Operation | Thread 1 | Thread 2 |
+|---|---|---|
+| Read | 100 | 100 |
+| Increment | 101 | 101 |
+| Write | 101 | 101 |
+
+The final value is 101 instead of 102. One increment is lost because both threads read the same initial value.
+
+This problem is called a race condition. The result depends on the order in which the threads access and modify the shared variable.
+
+The difference in our test does not necessarily mean that TCP messages were lost. It means that some updates of the shared counter were lost.
+
+### Step 10 - Using AtomicInteger
+
+To solve this problem, we replaced the two integer counters with `AtomicInteger`.
+
+```java
+private static final AtomicInteger activeClients =
+        new AtomicInteger(0);
+
+private static final AtomicInteger totalMessages =
+        new AtomicInteger(0);
+```
+
+Instead of using `++` and `--`, we used the following methods:
+
+```java
+activeClients.incrementAndGet();
+activeClients.decrementAndGet();
+totalMessages.incrementAndGet();
+```
+
+These methods perform atomic operations. Therefore, several threads can modify the same counter without losing updates.
+
+Then we ran the load test again with the same parameters.
+
+![Load test with AtomicInteger](TP5/Diagram/Part4/Step10_01_AtomicInteger_Result.png)
+
+As shown in the figure, all 50 clients successfully completed the test. Each client sent 1000 messages and received the corresponding responses. The total duration of the test was 1645 ms.
+
+The expected final values on the server are `activeClients = 0` and `totalMessages = 50000`. These values need to be checked on the server console to confirm that the counting problem has been solved.
+
+**Another solution**
+
+Another solution is to use the `synchronized` keyword.
+
+```java
+static synchronized void messageReceived() {
+    totalMessages++;
+}
+```
+
+With synchronized methods, only one thread can execute the protected operation at a time. The other threads have to wait until the lock is released.
+
+To protect both counters, all their accesses must use the same lock.
+
+### Step 11 - Questions
+
+**a. Why was it safe to use a plain int for nextClientId?**
+
+In Step 5, `nextClientId` was only modified by the main thread. The worker threads received their client IDs but did not modify the shared counter. Therefore, there was no race condition.
+
+It would also be safe to assign the ID in the constructor of `ConnectionThread`, as long as the constructor is only called by the main thread.
+
+However, if the ID is assigned inside the `run()` method, several worker threads could modify the same counter concurrently. In this case, we would need to use AtomicInteger or synchronization.
+
+**b. Why is Thread.activeCount() only an estimate of the number of connected clients?**
+
+The `Thread.activeCount()` method returns an estimate of the number of active threads in the current thread group and its subgroups.
+
+It does not only count the client threads. It can also include the main thread and other threads.
+
+Moreover, a worker thread may still be active while it is closing the connection and releasing its resources.
+
+For this reason, using a separate counter such as `activeClients` is more appropriate for counting the clients being handled by the server.
 ### Step 8
 
 ### Step 9
