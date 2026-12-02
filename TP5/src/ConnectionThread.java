@@ -51,7 +51,6 @@ public class ConnectionThread extends Thread{
                 // when we receive a message; we write it in the console
                 System.out.println("Received: " + message);
                 MultithreadedTCPServer.totalMessages++;
-                System.out.println("Total messages exchanged: " + MultithreadedTCPServer.getTotalMessages());
                 System.out.println("from client : "+ID_current);
 
 
@@ -65,6 +64,10 @@ public class ConnectionThread extends Thread{
                 if ("quit".equals(message) || "/quit".equals(message)) {
                     break;
                 }
+
+                // Echo the message back to the client
+                writer.println(message);
+
             }
         } catch (IOException e) {
             System.err.println("Client " + clientId + " error: " + e.getMessage());
@@ -72,6 +75,8 @@ public class ConnectionThread extends Thread{
             cleanup();
             System.out.println("Active threads: " + Thread.activeCount());
             MultithreadedTCPServer.activeClients--;
+            System.out.println("Total messages exchanged: " + MultithreadedTCPServer.getTotalMessages());
+            System.out.println("Total number of active client " + MultithreadedTCPServer.getActiveClients());
         }
     }
     private void cleanup() {
