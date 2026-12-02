@@ -1,9 +1,6 @@
 # Java_For_Networks3
 
 ## Part 1
-# TP5 - Multithreaded TCP Server
-
-## Part 1 - Limits of the single-threaded server
 
 ### Step 1(a) - Single-threaded server
 
@@ -17,13 +14,13 @@ The server is now blocked in the `readLine()` method, waiting for another messag
 
 ### Step 1(b) - Connection of a second client
 
-Without disconnecting the first client, we started a second TCPClient and tried to send another message.
+If we keep running first client, then we started a second TCPClient and tried to send another message.
 
 ![Client 2 waiting](TP5/Diagram/Part1/Step1_02_Client2_Waiting.png)
 
-We can see that the second client is connected to the server, but it does not receive a response.
+We can see that the second client is connected to the server, but it does not receive a response, it's in waiting state.
 
-To understand this situation, we checked the TCP connections using the following command on Windows:
+we checked the TCP connections using the following command on Windows:
 
 ```cmd
 netstat -ano -p tcp | findstr ":8080"
@@ -45,9 +42,7 @@ We also checked the CPU usage of the server while it was waiting for a message. 
 
 ![CPU usage](TP5/Diagram/Part1/Step1_05_CPU_Usage.png)
 
-In our test, the PID of the server was 30584 and the CPU usage displayed was 0%.
-
-This is because `readLine()` is a blocking operation. The server waits for incoming data instead of continuously checking for new messages.
+In our test, the CPU usage displayed was 0%. This is because `readLine()` is a blocking operation. The server waits for incoming data instead of continuously checking for new messages.
 
 
 ## Part 2
