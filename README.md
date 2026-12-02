@@ -93,16 +93,22 @@ The advantage of using Runnable is that a Java class can only extend one class b
 
 ## Part 3
 
+
 ### Step 4 
 
 We create the threads handler. The idea is that this class will generate one thread by one. 
 The reason that we use the cleanup process at the end is because the block "finally" will be executed whether a mistake occurs or not.
 
+The `cleanup()` method closes the client Socket and releases its resources, even if an exception occurs during the communication. This avoids resource leaks on the server.
+
 ### Step 5 
 
 Then we create the server. The idea is the server will call the thread handler several times and generate a new thread for every client. 
 
+The main difference compared to Part 1 is that we use `start()` to launch a new thread for each client. The main thread can return to `accept()` without waiting for the current client to disconnect.
+
 ### Step 6 
+
 After we created the server and the thread handler, we tested the server with the management of one client. 
 
 ![Multi_TCP_CLient.png](TP5/Diagram/Part3/Multi_TCP_CLient.png)
@@ -110,6 +116,14 @@ After we created the server and the thread handler, we tested the server with th
 As we can see (above), it is possible from the client to be connected to the server, to send a message and to use the "quit" command. From the server view, we receive the client message and when the client leave it does not shutdown the connection. It just wait until another clien arrives. 
 
 ![Multi_TCP_Server_view.png](TP5/Diagram/Part3/Multi_TCP_Server_view.png)
+
+We also tested the communication with another implementation of the client. After connecting to the server, the client received a welcome message containing its ID.
+
+![Client welcome and echo](TP5/Diagram/Part3/Step6_01_Client_Welcome_Echo.png)
+
+On the server side, we can also observe the connection and disconnection times of the client.
+
+![Client disconnection](TP5/Diagram/Part3/Step6_02_Client_Disconnection.png)
 
 ### Step 7
 
@@ -134,13 +148,40 @@ What we can see is :
 - the server is able to manage all the messages and display the ID of all the clients. Each client has a unique ID (1, 2 and 3).
 - the number of thread is increasing when the client connest and decrease when they leave. NB : the total number does not begin at 1 because the method Thread.activeCount() is not only counting the client threads but also all the other ones (for instance the one of the server)
 
+We repeated the test with three clients and obtained similar results.
+
+![Three clients echo](TP5/Diagram/Part3/Step7_01_Three_Clients_Echo.png)
+
+![Server with multiple clients](TP5/Diagram/Part3/Step7_02_Server_Multiple_Clients.png)
+
+Unlike in Part 1, the three clients can communicate with the server without waiting for each other to disconnect.
+
 Furthermore. We see in the two following figures that after client 3 disconnect disconnect himself, it comes back and took a new ID. Indeed, it is now considered as client 4. 
 
 ![Reconnect_client.png](TP5/Diagram/Part3/Reconnect_client.png)
 Fig : Client 3 connect back 
 
 ![Reconnect_Server.png](TP5/Diagram/Part3/Reconnect_Server.png)
-Fig : Client 3 connect back and takes ID = 4. 
+Fig : Client 3 connect back and takes ID = 4.
+
+We obtained the same result in another test. The server assigns a new ID for every new connection instead of reusing the previous one.
+
+![Client reconnection](TP5/Diagram/Part3/Step7_03_Client_Reconnection.png)
+
+**Abrupt disconnection**
+
+We also wanted to check what happens if a client disconnects without using the `quit` command. We directly stopped one client in IntelliJ IDEA and continued sending messages from the other clients.
+
+![Abrupt disconnection](TP5/Diagram/Part3/Step7_04_Abrupt_Disconnection.png)
+
+The other clients can still communicate with the server because each client is handled by an independent thread.
+
+**Verification of TCP connections**
+
+After disconnecting a client, we checked the TCP connections using the following command on Windows:
+
+```cmd
+netstat -ano -p tcp | findstr ":8080"
 
 
 ## Part 4
