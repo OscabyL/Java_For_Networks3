@@ -1,6 +1,13 @@
-import java.io.IOException;
+import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.Socket;
 
 public class ConnectionThread extends Thread{
     private Socket clientSocket;
@@ -12,18 +19,48 @@ public class ConnectionThread extends Thread{
         this.clientSocket = clientSocket;
         this.clientId = clientId;
 
+        setName("ClientHandler-" + clientId);
 
-// TODO: give the thread a meaningful name: "ClientHandler-" + clientId
+
     }
     @Override
     public void run() {
-        LocalDateTime timeStamp = LocalDateTime.now();
+        // We save the important inforamtion of the client
+        LocalDateTime timeStamp_current = LocalDateTime.now();
+        int ID_current = clientId;
+        String address_current = clientSocket.getInetAddress().getHostAddress();
+
 
         // TODO: log the connection (timestamp, ID, address of the client)
-        try {
-// TODO: create the input and output streams
-// TODO: send a welcome message with the client ID
-// TODO: echo loop of TP 3; stop on "quit" or when the client leaves
+        try (
+                // We reuse what we already done in the previous labs.
+                // We create a buffer that will get what the client sent
+                BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
+
+                // And we create un writer one to be ready to write a response (or a welcome message)
+                PrintWriter writer = new PrintWriter(new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8), true)
+            ){
+            String message;
+
+            while ((message = reader.readLine()) != null) {
+
+                // when we receive a message; we write it in the console
+                System.out.println("Received: " + message);
+
+                // We send a welcome message to the client
+                writer.println(clientId + ": hello, you are using ConnectionThread");
+
+                // We add a test in case of failure
+                if (writer.checkError()) {
+                    System.err.println("Failed to send response.");
+                    break;
+                }
+
+                // Then if the client leaves of write "quit" we stop the connection
+                if ("quit".equals(message) || "/quit".equals(message)) {
+                    break;
+                }
+            }
         } catch (IOException e) {
             System.err.println("Client " + clientId + " error: " + e.getMessage());
         } finally {
