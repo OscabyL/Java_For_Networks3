@@ -1,3 +1,5 @@
+package io.github.oscabyl.tp5.multithread;
+
 /**
  * Demonstrates the basics of Java multithreading.
  */

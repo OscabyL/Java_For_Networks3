@@ -547,3 +547,51 @@ AtomicInteger to solve the problem.
 
 Finally, we used a thread pool to reduce the number of threads
 and implemented a graceful shutdown for the server.
+
+## Building and running TP5
+
+The Java 21 project is in `TP5/`. Open `TP5/pom.xml` as a Maven project in IntelliJ IDEA and select JDK 21. IntelliJ can run the packaged classes from their `main` methods.
+
+Production code is under `src/main/java/io/github/oscabyl/tp5/`. The `singlethread`, `multithread`, and `threadpool` packages contain the three server versions. The `multithread` package also contains the Part 2 demonstrations. The `loadtest` package contains the load generator, `gui` contains the Swing client, and `common` contains shared Echo and connection code. The tests are in `src/test/java/`.
+
+From the `TP5` directory, run the following command using Maven and Java 21. In IntelliJ, you can also run the Maven `verify` goal.
+
+```text
+mvn clean verify
+```
+
+This compiles the code, runs the JUnit 5 tests, builds `target/tp5.jar`, and writes the JaCoCo report to `target/site/jacoco/index.html`. Surefire test results are in `target/surefire-reports/`.
+
+### Console and JAR
+
+Start one server in its own terminal. The port is optional and defaults to 8080. The pool size defaults to 3.
+
+```text
+java -jar target/tp5.jar single-server 8080
+java -jar target/tp5.jar multi-server 8080
+java -jar target/tp5.jar pool-server 8080 3
+```
+
+Open another terminal for the client. Use `single-client` for the single-threaded server and `multi-client` for the other two servers, which send a welcome message with the client ID.
+
+```text
+java -jar target/tp5.jar single-client localhost 8080
+java -jar target/tp5.jar multi-client localhost 8080
+java -jar target/tp5.jar loadtest localhost 8080 4 20
+```
+
+Type `quit` or `/quit` to end a client session. Enter `stop` in the pool server terminal to stop accepting new connections. The pool finishes serving the clients it already accepted and prints the final counters. Run the JAR without arguments to see all modes, including the two Part 2 demos.
+
+### Swing client
+
+```text
+java -jar target/tp5.jar gui localhost 8080
+```
+
+Enter the server address and port, then click **Connect**. Type a line and click **Send** or press Enter. The transcript shows the server replies, and the status line shows the connection state. Click **Disconnect** to close the connection. The Swing client works with all three server versions. It performs network operations in background threads so the window remains responsive.
+
+### Unit tests and coverage
+
+The tests use real loopback TCP connections and ports assigned by the operating system. They check UTF-8 Echo, client IDs, concurrent counters, queueing and worker reuse, graceful shutdown, invalid arguments, and connection cleanup. The Swing tests also drive the client controls and check the replies from the lab servers.
+
+On Windows with Java 21, the full run completed 21 tests with 0 failures, 0 errors, and 0 skipped. JaCoCo measured 95.72% (649/678) line coverage, 95.75% (2524/2636) instruction coverage, and 86.02% (160/186) branch coverage across all production classes.
