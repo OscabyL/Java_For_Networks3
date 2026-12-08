@@ -1,86 +1,86 @@
 /**
- * 测试 Java 多线程的基本工作原理。
+ * Demonstrates the basics of Java multithreading.
  */
 public class ThreadTest extends Thread {
 
-    // 每个线程拥有自己的计数器
+    // Each thread has its own counter.
     private int counter = 0;
 
     /**
-     * 设置线程名称。
+     * Sets the thread name.
      *
-     * @param name 线程名称
+     * @param name the thread name
      */
     public ThreadTest(String name) {
         super(name);
     }
 
     /**
-     * 线程启动后执行的任务。
+     * Defines the task executed after the thread starts.
      */
     @Override
     public void run() {
 
         while (true) {
 
-            // 显示当前线程的名称和计数值
+            // Display the current thread name and counter value.
             System.out.println(getName() + ": " + counter++);
 
             try {
 
-                // 当前线程暂停 100 毫秒
+                // Pause the current thread for 100 ms.
                 Thread.sleep(100);
 
             } catch (InterruptedException e) {
 
-                // 收到中断信号后结束线程
+                // End the thread when an interruption is received.
                 return;
             }
         }
     }
 
     /**
-     * 创建并测试多个线程。
+     * Creates and tests multiple threads.
      *
-     * @param args 命令行参数
-     * @throws InterruptedException 主线程被中断
+     * @param args command-line arguments
+     * @throws InterruptedException if the main thread is interrupted
      */
     public static void main(String[] args)
             throws InterruptedException {
 
-        // 创建三个线程
+        // Create three threads.
         ThreadTest thread1 = new ThreadTest("Thread-1");
         ThreadTest thread2 = new ThreadTest("Thread-2");
         ThreadTest thread3 = new ThreadTest("Thread-3");
 
-        // 查看启动前的状态
+        // Check the state before starting.
         System.out.println("Before start: "
                 + thread1.getState());
 
-        // 启动三个线程
+        // Start the three threads.
         thread1.start();
 
-        // 查看启动后的状态
+        // Check the state after starting.
         System.out.println("After start: "
                 + thread1.getState());
 
         thread2.start();
         thread3.start();
 
-        // 主线程等待 1 秒，让三个线程执行
+        // The main thread waits for one second while the three threads run.
         Thread.sleep(1000);
 
-        // 向三个线程发送中断信号
+        // Send an interruption signal to all three threads.
         thread1.interrupt();
         thread2.interrupt();
         thread3.interrupt();
 
-        // 等待三个线程全部结束
+        // Wait for all three threads to finish.
         thread1.join();
         thread2.join();
         thread3.join();
 
-        // 查看结束后的线程状态
+        // Check the thread state after termination.
         System.out.println("After interrupt and join: "
                 + thread1.getState());
 

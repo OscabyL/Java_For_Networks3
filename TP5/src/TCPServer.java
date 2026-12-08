@@ -8,8 +8,8 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 单线程 TCP 服务器。
- * 每次只能处理一个客户端，并将收到的消息返回给客户端。
+ * Single-threaded TCP server.
+ * Handles one client at a time and sends received messages back to the client.
  */
 public class TCPServer {
 
@@ -18,9 +18,9 @@ public class TCPServer {
     private final int port;
 
     /**
-     * 使用指定的端口创建服务器。
+     * Creates a server on the specified port.
      *
-     * @param port 服务器监听的端口号
+     * @param port the port on which the server listens
      */
     public TCPServer(int port) {
         if (port < 1 || port > 65535) {
@@ -31,16 +31,16 @@ public class TCPServer {
     }
 
     /**
-     * 使用默认端口 8080 创建服务器。
+     * Creates a server using the default port 8080.
      */
     public TCPServer() {
         this(DEFAULT_PORT);
     }
 
     /**
-     * 返回服务器的基本信息。
+     * Returns basic server information.
      *
-     * @return 服务器的监听端口
+     * @return the server listening port information
      */
     @Override
     public String toString() {
@@ -48,7 +48,7 @@ public class TCPServer {
     }
 
     /**
-     * 启动服务器，并等待客户端连接。
+     * Starts the server and waits for client connections.
      */
     public void launch() {
 
@@ -59,10 +59,10 @@ public class TCPServer {
 
             while (true) {
 
-                // 等待新的客户端连接
+                // Wait for a new client connection.
                 Socket clientSocket = serverSocket.accept();
 
-                // 处理当前客户端
+                // Handle the current client.
                 handleClient(clientSocket);
             }
 
@@ -73,9 +73,9 @@ public class TCPServer {
     }
 
     /**
-     * 接收客户端的消息，并将消息返回给客户端。
+     * Receives messages from the client and sends them back.
      *
-     * @param socket 当前客户端的 Socket
+     * @param socket the socket of the current client
      */
     private void handleClient(Socket socket) {
 
@@ -83,7 +83,7 @@ public class TCPServer {
 
         System.out.println("Client connected: " + clientIP);
 
-        // 通信结束后自动关闭 Socket 和输入输出流
+        // Automatically close the socket and streams when communication ends.
         try (
                 Socket clientSocket = socket;
 
@@ -105,20 +105,20 @@ public class TCPServer {
 
             String message;
 
-            // 等待客户端发送消息
+            // Wait for messages from the client.
             while ((message = reader.readLine()) != null) {
 
-                // 收到退出指令后结束当前连接
+                // End the current connection when the quit command is received.
                 if ("quit".equals(message) || "/quit".equals(message)) {
                     break;
                 }
 
                 System.out.println("Received: " + message);
 
-                // 将客户端 IP 地址和原始消息返回给客户端
+                // Send the client IP address and original message back to the client.
                 writer.println(clientIP + ": " + message);
 
-                // 检查消息是否成功写入
+                // Check whether the message was written successfully.
                 if (writer.checkError()) {
                     System.err.println("Failed to send response.");
                     break;
@@ -131,16 +131,16 @@ public class TCPServer {
 
         } finally {
 
-            // 无论正常退出还是发生异常，都记录断开连接
+            // Log the disconnection on normal exit or when an exception occurs.
             System.out.println("Client disconnected: " + clientIP);
             System.out.println("Server is waiting for clients...");
         }
     }
 
     /**
-     * 程序入口。
+     * Program entry point.
      *
-     * @param args 可选参数：服务器端口号
+     * @param args optional argument: server port number
      */
     public static void main(String[] args) {
 
@@ -148,7 +148,7 @@ public class TCPServer {
 
         try {
 
-            // 如果用户提供端口号，则使用指定端口
+            // Use the specified port if one is provided.
             if (args.length > 0) {
                 port = Integer.parseInt(args[0]);
             }

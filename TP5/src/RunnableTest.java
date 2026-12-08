@@ -1,20 +1,20 @@
 /**
- * 使用 Runnable 接口实现多线程。
+ * Demonstrates multithreading using the Runnable interface.
  */
 public class RunnableTest implements Runnable {
 
-    // 每个任务拥有自己的计数器
+    // Each task has its own counter.
     private int counter = 0;
 
     /**
-     * 定义线程需要执行的任务。
+     * Defines the task to be executed by the thread.
      */
     @Override
     public void run() {
 
         while (true) {
 
-            // 获取当前正在执行任务的线程名称
+            // Get the name of the thread running the task.
             System.out.println(
                     Thread.currentThread().getName()
                             + ": " + counter++
@@ -22,27 +22,27 @@ public class RunnableTest implements Runnable {
 
             try {
 
-                // 暂停当前线程 100 毫秒
+                // Pause the current thread for 100 ms.
                 Thread.sleep(100);
 
             } catch (InterruptedException e) {
 
-                // 收到中断信号后结束任务
+                // End the task when an interruption is received.
                 return;
             }
         }
     }
 
     /**
-     * 测试 Runnable 接口。
+     * Tests the Runnable interface.
      *
-     * @param args 命令行参数
-     * @throws InterruptedException 主线程被中断
+     * @param args command-line arguments
+     * @throws InterruptedException if the main thread is interrupted
      */
     public static void main(String[] args)
             throws InterruptedException {
 
-        // 创建三个线程，并分别分配任务
+        // Create three threads and assign a task to each one.
         Thread thread1 = new Thread(
                 new RunnableTest(), "Runnable-1");
 
@@ -52,20 +52,20 @@ public class RunnableTest implements Runnable {
         Thread thread3 = new Thread(
                 new RunnableTest(), "Runnable-3");
 
-        // 启动线程
+        // Start the threads.
         thread1.start();
         thread2.start();
         thread3.start();
 
-        // 让线程运行 1 秒
+        // Let the threads run for one second.
         Thread.sleep(1000);
 
-        // 中断三个线程
+        // Interrupt the three threads.
         thread1.interrupt();
         thread2.interrupt();
         thread3.interrupt();
 
-        // 等待所有线程结束
+        // Wait for all threads to finish.
         thread1.join();
         thread2.join();
         thread3.join();

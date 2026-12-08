@@ -10,8 +10,8 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * TCP 客户端。
- * 连接服务器，发送用户输入的消息，并接收服务器的回复。
+ * TCP client.
+ * Connects to the server, sends user messages and receives replies.
  */
 public class TCPClient {
 
@@ -22,10 +22,10 @@ public class TCPClient {
     private final int port;
 
     /**
-     * 使用指定的 IP 地址和端口创建客户端。
+     * Creates a client with the specified IP address and port.
      *
-     * @param host 服务器地址
-     * @param port 服务器端口号
+     * @param host the server address
+     * @param port the server port number
      */
     public TCPClient(String host, int port) {
 
@@ -38,11 +38,11 @@ public class TCPClient {
     }
 
     /**
-     * 连接服务器并开始通信。
+     * Connects to the server and starts communication.
      */
     public void start() {
 
-        // 读取用户的键盘输入，不主动关闭 System.in
+        // Read keyboard input without explicitly closing System.in.
         BufferedReader keyboard = new BufferedReader(
                 new InputStreamReader(
                         System.in,
@@ -50,7 +50,7 @@ public class TCPClient {
                 )
         );
 
-        // 建立 TCP 连接，并创建输入输出流
+        // Establish the TCP connection and create the input and output streams.
         try (
                 Socket socket = new Socket(host, port);
 
@@ -98,12 +98,12 @@ public class TCPClient {
     }
 
     /**
-     * 处理客户端与服务器之间的消息交互。
+     * Handles the message exchange between the client and the server.
      *
-     * @param keyboard 键盘输入流
-     * @param reader   接收服务器消息的输入流
-     * @param writer   发送消息的输出流
-     * @throws IOException 通信过程中发生的输入输出异常
+     * @param keyboard the keyboard input stream
+     * @param reader   the input stream for server messages
+     * @param writer   the output stream for sending messages
+     * @throws IOException if an I/O error occurs during communication
      */
     private void communicate(
             BufferedReader keyboard,
@@ -117,19 +117,19 @@ public class TCPClient {
 
             String message = keyboard.readLine();
 
-            // 如果键盘输入结束，则退出
+            // Exit when keyboard input ends.
             if (message == null) {
                 break;
             }
 
-            // 将退出指令发送给服务器
+            // Send the quit command to the server.
             if ("quit".equals(message) || "/quit".equals(message)) {
 
                 writer.println("quit");
                 break;
             }
 
-            // 向服务器发送消息
+            // Send a message to the server.
             writer.println(message);
 
             if (writer.checkError()) {
@@ -137,10 +137,10 @@ public class TCPClient {
                 break;
             }
 
-            // 等待服务器返回消息
+            // Wait for the server response.
             String response = reader.readLine();
 
-            // 检查服务器是否关闭了连接
+            // Check whether the server has closed the connection.
             if (response == null) {
 
                 System.out.println("Server closed the connection.");
@@ -152,9 +152,9 @@ public class TCPClient {
     }
 
     /**
-     * 程序入口。
+     * Program entry point.
      *
-     * @param args 可选参数：服务器地址和端口号
+     * @param args optional arguments: server address and port number
      */
     public static void main(String[] args) {
 
@@ -163,12 +163,12 @@ public class TCPClient {
 
         try {
 
-            // 第一个参数为服务器地址
+            // The first argument is the server address.
             if (args.length > 0) {
                 host = args[0];
             }
 
-            // 第二个参数为服务器端口
+            // The second argument is the server port.
             if (args.length > 1) {
                 port = Integer.parseInt(args[1]);
             }
