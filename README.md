@@ -57,7 +57,7 @@ We started three threads using the `start()` method and obtained the following r
 
 **a. Order of the messages**
 
-We found that the output order is different from our code order. In our code, we wrote the order as thread1.start(),thread2.start(),thread3.start(), while the output shows Thread-3 first, followed by Thread-2 and Thread-1.It's obvious thread of start order not depend on thread of execute order. It depends on Thread Scheduling.
+We found that the output order is different from our code order. In our code, we wrote the order as thread1.start(),thread2.start(),thread3.start(), while the output shows Thread-3 first, followed by Thread-2 and Thread-1. It's obvious thread of start order not depend on thread of execute order. It depends on Thread Scheduling.
 
 **b. Difference between start() and run()**
 
@@ -65,7 +65,8 @@ Then we replaced `thread1.start()` with `thread1.run()` and ran the program agai
 
 ![Run without start](TP5/Diagram/Part2/Step2_02_Run_Without_Start.png)
 
-As this results showing us, we can analysis that start () funciton is create a new thread which execute a new run () function, and our main() function can still run the rest part of code.
+As this results showing us, we can analysis that start () function is create a new thread which execute a new run () function, and our main() function can still run the rest part of code.
+
 In contrast, the run() function calling a common Java method, do not create a new thread but runs directly in the current thread.
 
 **c. Thread states**
@@ -96,6 +97,7 @@ The advantage of using Runnable is that a Java class can only extend one class b
 ### Step 4
 
 We create the threads handler. The idea is that this class will generate one thread by one.
+
 The reason that we use the cleanup process at the end is because the block "finally" will be executed whether a mistake occurs or not.
 
 The `cleanup()` method closes the client Socket and releases its resources, even if an exception occurs during the communication. This avoids resource leaks on the server.
@@ -291,7 +293,9 @@ Then we ran the load test again with the same parameters.
 
 As shown in the figure, all 50 clients successfully completed the test. Each client sent 1000 messages and received the corresponding responses. The total duration of the test was 1645 ms.
 
-The expected final values on the server are `activeClients = 0` and `totalMessages = 50000`. These values need to be checked on the server console to confirm that the counting problem has been solved.
+The expected final values on the server are `activeClients = 0` and `totalMessages = 50000`. This screenshot only shows the client-side result.
+
+In Step 15, we also tested the server using AtomicInteger with 200 clients. The server correctly counted all 200000 messages, as shown in the results of Part 5.
 
 **Another solution**
 
@@ -330,10 +334,339 @@ For this reason, using a separate counter such as `activeClients` is more approp
 
 ## Part 5 - Thread pool
 
-### Step 12
+### Step 12 - Creating a thread pool
 
-### Step 13
+In the previous part, we created a new thread for each client. If a large number of clients connect to the server, we need to create many threads.
 
-### Step 14
+The idea of a thread pool is to use a limited number of worker threads and reuse them for different clients.
 
-### Step 15
+In this step, we created two classes:
+
+- `ClientHandler`, which implements the Runnable interface.
+- `ThreadPoolTCPServer`, which manages the thread pool.
+
+The ClientHandler is similar to our previous ConnectionThread, but it does not extend the Thread class anymore.
+
+We used the following method to create the thread pool:
+
+```java
+ExecutorService threadPool =
+        Executors.newFixedThreadPool(poolSize);
+```
+
+When a new client connects, the server creates a ClientHandler and submits it to the thread pool.
+
+```java
+ClientHandler handler =
+        new ClientHandler(clientSocket, clientId);
+
+threadPool.execute(handler);
+```
+
+If a worker thread is available, it can start handling the client. Otherwise, the task will wait in the queue.
+
+First, we started our server with a pool size of 3.
+
+![Thread pool server](TP5/Diagram/Part5/Step12_01_ThreadPool_Server.png)
+
+As we can see, the server is listening on port 8080 and the pool size is 3.
+
+
+### Step 13 - Test with five clients
+
+In this step, we wanted to see what happens when the number of clients is greater than the number of worker threads.
+
+We kept the pool size at 3 and connected five clients to the server.
+
+The first three clients can send messages and receive their echo normally.
+
+![Client 3 echo](TP5/Diagram/Part5/Step13_01_Client3_Echo.png)
+
+For example, client 3 received its welcome message and sent the message "3". The server returned the correct response.
+
+However, when client 4 and client 5 connect to the server, there are no available worker threads.
+
+![Client 5 waiting](TP5/Diagram/Part5/Step13_02_Client5_Waiting.png)
+
+As shown in the figure, client 5 is connected to localhost:8080, but it does not receive the welcome message.
+
+The TCP connection is established, but the ClientHandler task is waiting in the queue of the thread pool.
+
+Then we disconnected one of the first three clients to release a worker thread.
+
+![Client 4 served](TP5/Diagram/Part5/Step13_03_Client4_Served.png)
+
+Client 4 received its welcome message with ID 4 and received the response to its message.
+
+We repeated the same operation to release another worker thread.
+
+![Client 5 served](TP5/Diagram/Part5/Step13_04_Client5_Served.png)
+
+Now client 5 can also communicate with the server normally.
+
+From this test, we can see that a worker thread is not only used for one client. After a client disconnects, the thread becomes available to handle another client.
+
+**Comparison with the server of Step 5**
+
+| Parameter | Thread per client | Thread pool |
+|---|---|---|
+| Number of clients | 5 | 5 |
+| Worker threads | 5 | 3 |
+| Client 4 | Served directly | Waiting |
+| Client 5 | Served directly | Waiting |
+| Thread reuse | No | Yes |
+
+In Step 5, the server creates a new thread for each client. Therefore, all five clients can communicate with the server at the same time.
+
+In our thread pool server, only three clients can be handled at the same time. Client 4 and client 5 have to wait until a worker thread becomes available.
+
+The advantage is that the number of worker threads is limited even if more clients connect to the server.
+
+
+### Step 14 - Graceful shutdown
+
+In this step, we added a `stop` command to close the server without directly interrupting the clients that are already connected.
+
+We created another thread to read the commands from the server console because the main thread may be blocked in the `accept()` method.
+
+We used three main methods:
+
+- `serverSocket.close()` to stop accepting new TCP connections.
+- `threadPool.shutdown()` to stop accepting new tasks.
+- `awaitTermination()` to wait until all submitted tasks have finished.
+
+First, we connected clients to the server. Then we entered the `stop` command in the server console.
+
+![Stop command](TP5/Diagram/Part5/Step14_01_Stop_Command.png)
+
+We can see that the server received the stop command and stopped accepting new connections. However, the server was still running because some clients were still connected.
+
+Then we tried to connect a new client.
+
+![New connection refused](TP5/Diagram/Part5/Step14_02_New_Connection_Refused.png)
+
+The new connection was refused because the ServerSocket was already closed.
+
+After that, we went back to a client that was connected before the stop command and sent another message.
+
+![Existing client echo](TP5/Diagram/Part5/Step14_03_Existing_Client_Echo.png)
+
+As we can see, the message "Still connected" was received by the server and the client received its echo.
+
+This is because the ServerSocket and the client Socket are different objects. Closing the ServerSocket does not close the connections that were already accepted.
+
+Finally, we disconnected the remaining clients.
+
+![Graceful shutdown](TP5/Diagram/Part5/Step14_04_Graceful_Shutdown.png)
+
+At the end of our test, we obtained:
+
+- Final activeClients = 0
+- Final totalMessages = 1
+
+The server displayed "Server stopped successfully".
+
+This means that the server waited until the clients finished their communication before closing.
+
+Compared to directly stopping the Java program, this solution allows the existing clients to finish their tasks without being interrupted.
+
+
+### Step 15 - Performance comparison
+
+In the final step, we compared the performance of the MultithreadedTCPServer and the ThreadPoolTCPServer.
+
+We added a method called `printThreadStats()` to both servers to display the number of active threads and the JVM heap memory usage.
+
+```java
+Runtime runtime = Runtime.getRuntime();
+
+int threads = Thread.activeCount();
+
+long memoryUsed =
+        (runtime.totalMemory() - runtime.freeMemory()) / 1024;
+```
+
+We also recorded the maximum observed thread count and heap memory usage during the test.
+
+For both servers, we used the same LoadTestClient with the following parameters:
+
+- Number of clients: N = 200
+- Messages per client: M = 1000
+- Expected total messages: 200 x 1000 = 200000
+- Server port: 8080
+- Thread pool size: 10
+
+**Connection problem during the first test**
+
+During our first test with 200 clients, we received several "Connection refused" errors.
+
+Since many clients tried to connect to the server at almost the same time, we suspected that the default TCP backlog was too small.
+
+To solve this problem, we increased the requested backlog size to 1024.
+
+```java
+ServerSocket serverSocket = new ServerSocket(port, 1024);
+```
+
+After this modification, we were able to complete the load test successfully.
+
+We used the same backlog value for both servers to make the comparison under similar conditions.
+
+
+**a. Thread-per-client server**
+
+First, we started the MultithreadedTCPServer and ran the LoadTestClient.
+
+The program arguments for the LoadTestClient were:
+
+```text
+localhost 8080 200 1000
+```
+
+![Thread per client load test](TP5/Diagram/Part5/Step15_01_ThreadPerClient_LoadTest.png)
+
+As shown in the figure, all 200 clients successfully completed the test.
+
+The test duration was 3895 ms.
+
+Then we checked the statistics on the server side.
+
+![Thread per client statistics](TP5/Diagram/Part5/Step15_02_ThreadPerClient_Stats.png)
+
+We obtained the following results:
+
+- Final activeClients = 0
+- Final totalMessages = 200000
+- Peak threads = 202
+- Peak memory = 80806 KB
+
+The total number of messages is correct.
+
+We can also see that the maximum observed number of active threads is 202. This is because the server creates one worker thread for each client, and Thread.activeCount() also counts other active threads.
+
+
+**b. Thread pool server**
+
+Then we stopped the MultithreadedTCPServer and started the ThreadPoolTCPServer.
+
+We used the following program arguments for the server:
+
+```text
+8080 10
+```
+
+The pool size was 10, and we kept the same parameters for the LoadTestClient.
+
+![Thread pool load test](TP5/Diagram/Part5/Step15_03_ThreadPool_LoadTest.png)
+
+All 200 clients successfully completed the test.
+
+This time, the test duration was 4179 ms.
+
+After the test, we entered the `stop` command in the server console to close the server and display the final statistics.
+
+![Thread pool statistics](TP5/Diagram/Part5/Step15_04_ThreadPool_Stats.png)
+
+We obtained:
+
+- Final activeClients = 0
+- Final totalMessages = 200000
+- Peak threads = 13
+- Peak memory = 80664 KB
+
+We can see that the thread pool server also received all 200000 messages correctly.
+
+Although we only used 10 worker threads, the maximum observed number of active threads is 13 because Thread.activeCount() also counts other threads, such as the main thread and the console thread.
+
+
+**c. Comparison of the results**
+
+The results of our two tests are shown in the following table.
+
+| Parameter | Thread per client | Thread pool |
+|---|---:|---:|
+| Number of clients | 200 | 200 |
+| Messages per client | 1000 | 1000 |
+| Successful clients | 200/200 | 200/200 |
+| Expected messages | 200000 | 200000 |
+| Final message count | 200000 | 200000 |
+| Final active clients | 0 | 0 |
+| Peak active threads | 202 | 13 |
+| Peak heap memory (KB) | 80806 | 80664 |
+| Test duration (ms) | 3895 | 4179 |
+
+**Thread count**
+
+The maximum observed number of active threads decreased from 202 to 13.
+
+The reduction is:
+
+```text
+(202 - 13) / 202 x 100 = 93.56%
+```
+
+This is the main advantage that we observed with the thread pool.
+
+Instead of creating 200 worker threads, the server can reuse only 10 worker threads to handle all the clients.
+
+**Memory usage**
+
+The peak heap memory usage was 80806 KB for the multithreaded server and 80664 KB for the thread pool server.
+
+The difference is only 142 KB. So in our test, there is almost no difference in the observed heap memory usage.
+
+One reason is that our measurement only shows the JVM heap memory. It does not include all the memory used by the Java process, for example the native stack memory of each thread.
+
+Therefore, we cannot conclude that the total memory usage of the two servers is the same.
+
+**Execution time**
+
+The thread-per-client server completed the test in 3895 ms, while the thread pool server took 4179 ms.
+
+The difference is:
+
+```text
+4179 - 3895 = 284 ms
+```
+
+In our test, the thread pool server was slightly slower.
+
+This can be explained by the limited number of worker threads. When all 10 workers are busy, the other clients must wait before they can be handled.
+
+From these results, we can see that a thread pool does not always improve the execution time. Its main advantage is to limit the number of worker threads.
+
+These results correspond to one recorded test for each server. The execution time and memory usage may change if we repeat the tests.
+
+
+**d. Which architecture would we choose for 10 clients? For 10000 clients?**
+
+For 10 clients, we would choose the thread-per-client server.
+
+The number of clients is small, so creating one thread for each client is not a big problem. Also, each client can be handled directly without waiting for a worker thread.
+
+For 10000 clients, we would choose the thread pool between the two architectures.
+
+Creating 10000 threads can require a large amount of resources and increase the cost of thread scheduling.
+
+The thread pool limits the number of worker threads and allows us to reuse them.
+
+However, if the clients keep their connections open for a long time, a fixed-size thread pool can also have a long waiting queue.
+
+For a real server with many long-lived connections, we could also consider non-blocking communication using Java NIO.
+
+
+## Conclusion
+
+In this lab, we first studied the limitations of a single-threaded TCP server. We found that it could only handle one client at a time.
+
+Then we learned how to create threads using the Thread class and the Runnable interface.
+
+We implemented a multithreaded TCP server to allow several clients to communicate with the server at the same time.
+
+During the load test, we observed a race condition when several threads modified the same counter. We used AtomicInteger to solve this problem.
+
+Finally, we implemented a thread pool and added a graceful shutdown mechanism.
+
+From our final experiment, we found that the thread pool could handle the same number of clients and messages with much fewer threads, although the execution time was slightly longer.
+
+This lab helped us understand the differences between a single-threaded server, a multithreaded server and a thread pool server.
