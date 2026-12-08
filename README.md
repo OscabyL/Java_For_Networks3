@@ -212,7 +212,7 @@ The `TIME_WAIT` state is a normal part of the TCP connection termination process
 ### Step 8 - Shared counters
 
 In this part, we added two static integer variables to our `MultithreadedTCPServer`:
-    
+
 - `activeClients`: number of clients currently being handled by the server.
 - `totalMessages`: total number of messages received from all clients.
 
@@ -331,8 +331,6 @@ For this reason, using a separate counter such as `activeClients` is more approp
 ## Part 5 - Thread pool
 
 ### Step 12
-
-The goal of this part is to "save" space by using the ExecutorService system. We create the two classes. In threadPoolTCPserver, we manage the space that each client take by adding them to existing thread. 
 
 ### Step 13
 
