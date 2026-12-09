@@ -579,45 +579,35 @@ target/tp5.jar
 
 ### How to run the server and client
 
-After generating the JAR file, we can launch one of our three servers with the following commands:
+After generating the JAR file, we can launch our three servers from the terminal.
 
-```cmd
-java -jar target/tp5.jar single-server 8080
-java -jar target/tp5.jar multi-server 8080
-java -jar target/tp5.jar pool-server 8080 3
-```
+Here are the commands for the different servers :
 
-In our case, the default port is 8080 and the default pool size is 3.
+- Single-threaded server : java -jar target/tp5.jar single-server 8080
+- Multithreaded server : java -jar target/tp5.jar multi-server 8080
+- Thread pool server : java -jar target/tp5.jar pool-server 8080 3
 
-Then we open another terminal to launch the corresponding client. The multi-client works with both the multithreaded server and the thread pool server.
+Then we open another terminal to launch the corresponding client :
 
-```cmd
-java -jar target/tp5.jar single-client localhost 8080
-java -jar target/tp5.jar multi-client localhost 8080
-```
+- Single-threaded client : java -jar target/tp5.jar single-client localhost 8080
+- Multithreaded client : java -jar target/tp5.jar multi-client localhost 8080
 
-For the load test, we can choose the number of clients and messages. Here is an example with 4 clients and 20 messages per client.
+For the load test, we use the command java -jar target/tp5.jar loadtest localhost 8080 4 20. In this example, we launch 4 clients and each client sends 20 messages.
 
-```cmd
-java -jar target/tp5.jar loadtest localhost 8080 4 20
-```
+We can also launch the JAR without arguments to see all the available commands.
 
-We can also launch the JAR without arguments to see all the available commands, including the thread demonstrations from Part 2.
-
-NB : Only one server can listen on port 8080 at a time. We use "quit" or "/quit" to disconnect a client and "stop" to close the thread pool server after the existing tasks finish.
+NB : The default port is 8080 and the default pool size is 3. We use "quit" to disconnect a client and "stop" to close the thread pool server. We cannot launch two servers on the same port at the same time.
 
 
 ### GUI client
 
-We also created a graphical client using Java Swing. The idea is to communicate with the server without using the terminal.
+Furthermore, we created a graphical interface using Java Swing. The idea is to communicate with the server without using the terminal.
 
-```cmd
-java -jar target/tp5.jar gui localhost 8080
-```
+To launch the GUI, we use the command java -jar target/tp5.jar gui localhost 8080.
 
-We can enter the server address and port, connect to the server, send messages and receive the echo. We can also check the connection status and disconnect from the server.
+From the client interface, it is possible to connect to the server, send messages, receive the echo and disconnect.
 
-The GUI works with our three TCP servers. We use background threads for the network communication so that the interface is not blocked while waiting for a response.
+The GUI works with our three servers. We use another thread for the network communication so that the interface remains available while waiting for the server response.
 
 ### Unit tests and code coverage
 
