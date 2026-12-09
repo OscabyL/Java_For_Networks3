@@ -659,7 +659,7 @@ mvn clean verify
 
 We used JaCoCo to check the code coverage of our program.
 
-![Code coverage](TP5/Diagram/Part5/JaCoCo_Coverage.png)
+![Code coverage](TP5/Diagram/Part5/aCoCo_Coverage.png)
 
 Fig : Code coverage of our Java classes
 
