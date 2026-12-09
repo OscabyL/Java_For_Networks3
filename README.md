@@ -579,73 +579,45 @@ target/tp5.jar
 
 ### How to run the server and client
 
-We can launch the different servers with the following commands.
-
-Single-threaded server:
+After generating the JAR file, we can launch one of our three servers with the following commands:
 
 ```cmd
 java -jar target/tp5.jar single-server 8080
-```
-
-Multithreaded server:
-
-```cmd
 java -jar target/tp5.jar multi-server 8080
-```
-
-Thread pool server:
-
-```cmd
 java -jar target/tp5.jar pool-server 8080 3
 ```
 
-The default port is 8080 and the default pool size is 3.
+In our case, the default port is 8080 and the default pool size is 3.
 
-Only one server should be launched on the same port at a time.
-
-Then we can open another terminal to launch the client.
-
-For the single-threaded server:
+Then we open another terminal to launch the corresponding client. The multi-client works with both the multithreaded server and the thread pool server.
 
 ```cmd
 java -jar target/tp5.jar single-client localhost 8080
-```
-
-For the multithreaded server and thread pool server:
-
-```cmd
 java -jar target/tp5.jar multi-client localhost 8080
 ```
 
-To launch a load test with 4 clients and 20 messages per client:
+For the load test, we can choose the number of clients and messages. Here is an example with 4 clients and 20 messages per client.
 
 ```cmd
 java -jar target/tp5.jar loadtest localhost 8080 4 20
 ```
 
-We use quit or /quit to disconnect a client.
+We can also launch the JAR without arguments to see all the available commands, including the thread demonstrations from Part 2.
 
-For the thread pool server, we use stop to close the server after the accepted client tasks finish.
+NB : Only one server can listen on port 8080 at a time. We use "quit" or "/quit" to disconnect a client and "stop" to close the thread pool server after the existing tasks finish.
 
-We can also launch the JAR without arguments to see the available commands, including the thread demonstrations from Part 2.
 
 ### GUI client
 
-We added a graphical client using Java Swing.
-
-To launch the GUI:
+We also created a graphical client using Java Swing. The idea is to communicate with the server without using the terminal.
 
 ```cmd
 java -jar target/tp5.jar gui localhost 8080
 ```
 
-We can enter the IP address and port of the server and then click Connect.
+We can enter the server address and port, connect to the server, send messages and receive the echo. We can also check the connection status and disconnect from the server.
 
-After the connection is established, we can enter a message and click Send or press Enter. The response from the server is displayed in the window.
-
-We can also see the connection status and use Disconnect to close the connection.
-
-The GUI client works with our three versions of the server. We used background threads for the network operations so that the window does not freeze during the communication.
+The GUI works with our three TCP servers. We use background threads for the network communication so that the interface is not blocked while waiting for a response.
 
 ### Unit tests and code coverage
 
