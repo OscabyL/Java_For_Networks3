@@ -1,4 +1,4 @@
-# Java_For_Networks3
+# Java_For_Networks4
 
 ## Part 1 - Limits of the single-threaded server
 
@@ -649,41 +649,28 @@ The GUI client works with our three versions of the server. We used background t
 
 ### Unit tests and code coverage
 
-We used JUnit 5 to test our program.
+We used JUnit 5 to test our program, including TCP communication, multiple clients, shared counters, thread pool and graceful shutdown.
 
-The tests cover the TCP communication, client IDs, shared counters, multiple clients, thread pool, graceful shutdown, invalid arguments and connection cleanup.
-
-We also tested the Swing client and the messages exchanged with the server.
-
-For the network tests, we used localhost and let the operating system choose available ports to avoid port conflicts.
-
-We launched all the tests with:
+We launched the tests with the following command:
 
 ```cmd
 mvn clean verify
 ```
 
-We obtained the following results on Windows with Java 21.
+We used JaCoCo to check the code coverage of our program.
 
-| Parameter | Result |
-|---|---:|
-| Number of tests | 21 |
-| Failures | 0 |
-| Errors | 0 |
-| Skipped tests | 0 |
+![Code coverage](TP5/Diagram/Part5/JaCoCo_Coverage.png)
 
-We used JaCoCo to check the code coverage of our Java classes.
+Fig : Code coverage of our Java classes
 
 | Coverage | Result |
 |---|---:|
-| Line coverage | 95.72% (649/678) |
-| Instruction coverage | 95.75% (2524/2636) |
-| Branch coverage | 86.02% (160/186) |
+| Line coverage | 95.43% |
+| Instruction coverage | 95.60% |
+| Branch coverage | 84.95% |
+| Method coverage | 98.44% |
+| Class coverage | 100% |
 
-The coverage report can be found in:
+As we can see, all 18 classes were covered by the tests, and more than 95% of the code lines were executed.
 
-```text
-target/site/jacoco/index.html
-```
-
-The JUnit test results are in target/surefire-reports/.
+The coverage report is available in target/site/jacoco/index.html.
